@@ -15,6 +15,11 @@ import { supabase } from './utils/supabase';
 app.use(cors());
 app.use(express.json());
 
+// Basic welcome route for root
+app.get('/', (req, res) => {
+  res.json({ status: 'ok', message: 'Welcome to ChimneyCare API. Use /api/health for health check.' });
+});
+
 // Basic health check route
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'ChimneyCare API is running' });
@@ -37,6 +42,12 @@ app.get('/api/services', async (req, res) => {
   }
 });
 
-app.listen(port, () => {
-  console.log(`Server is running on port ${port}`);
-});
+// Only start the server when run directly (not in Vercel serverless context)
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  app.listen(port, () => {
+    console.log(`Server is running on port ${port}`);
+  });
+}
+
+export default app;
+
